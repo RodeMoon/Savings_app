@@ -51,6 +51,24 @@ class SpentItem extends StatelessWidget {
                   ),
                 ],
               ),
+              Row(
+                children: [
+                  Icon(
+                    paymentMethodIcons[spent.paymentMethod],
+                    size: 18,
+                    color: const Color.fromARGB(255, 77, 117, 44),
+                  ),
+                  SizedBox(width: 8),
+                  Text(
+                    paymentMethodDisplayNames[spent.paymentMethod] ??
+                        spent.paymentMethod.name,
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: const Color.fromARGB(255, 50, 100, 50),
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
         ),

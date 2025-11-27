@@ -16,50 +16,13 @@ class _DashboardSpentState extends State<DashboardSpent> {
   DateTime? _selectedDate;
   Category _selectedCategory = Category.food;
 
+  PaymentMethod _selectedPaymentType = PaymentMethod.cash;
+
   @override
   void dispose() {
     _selectedTitle.dispose();
     _selectedAmount.dispose();
     super.dispose();
-  }
-
-  void _saveSpent() {
-    final enteredTitle = _selectedTitle.text;
-    final enteredAmount = double.tryParse(_selectedAmount.text);
-    if (enteredTitle.isEmpty ||
-        enteredAmount == null ||
-        enteredAmount <= 0 ||
-        _selectedDate == null) {
-      showDialog(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text('Invalid input'),
-          content: Text(
-            'Please enter a valid title, amount, date and category!',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(ctx);
-              },
-              child: Text('Ok'),
-            ),
-          ],
-        ),
-      );
-      return;
-    }
-
-    widget.onAddSpent(
-      Spent(
-        title: enteredTitle,
-        amount: enteredAmount,
-        date: _selectedDate!,
-        category: _selectedCategory,
-      ),
-    );
-
-    Navigator.pop(context);
   }
 
   void _showCalendar() async {
@@ -139,12 +102,75 @@ class _DashboardSpentState extends State<DashboardSpent> {
               ),
             ],
           ),
+
+          SizedBox(height: 12),
+          Row(
+            children: [
+              Text('Payment type: '),
+              SizedBox(width: 12),
+              DropdownButton<PaymentMethod>(
+                value: _selectedPaymentType,
+                items: PaymentMethod.values.map((pt) {
+                  return DropdownMenuItem<PaymentMethod>(
+                    value: pt,
+                    child: Text(paymentMethodDisplayNames[pt] ?? pt.name),
+                  );
+                }).toList(),
+                onChanged: (value) {
+                  if (value == null) return;
+                  setState(() {
+                    _selectedPaymentType = value;
+                  });
+                },
+              ),
+            ],
+          ),
           SizedBox(height: 20),
           Row(
             children: [
               ElevatedButton(
-                onPressed: () {
-                  _saveSpent();
+                onPressed: () async {
+                  final enteredTitle = _selectedTitle.text;
+                  final enteredAmount = double.tryParse(_selectedAmount.text);
+                  if (enteredTitle.isEmpty ||
+                      enteredAmount == null ||
+                      enteredAmount <= 0 ||
+                      _selectedDate == null) {
+                    showDialog(
+                      context: context,
+                      builder: (ctx) => AlertDialog(
+                        title: Text('Invalid input'),
+                        content: Text(
+                          'Please enter a valid title, amount, date and category!',
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx),
+                            child: Text('Ok'),
+                          ),
+                        ],
+                      ),
+                    );
+                    return;
+                  }
+                  showDialog(
+                    context: context,
+                    barrierDismissible: false,
+                    builder: (ctx) =>
+                        Center(child: CircularProgressIndicator()),
+                  );
+                  await Future.delayed(Duration(milliseconds: 300));
+                  widget.onAddSpent(
+                    Spent(
+                      title: enteredTitle,
+                      amount: enteredAmount,
+                      date: _selectedDate!,
+                      category: _selectedCategory,
+                      paymentMethod: _selectedPaymentType,
+                    ),
+                  );
+                  Navigator.pop(context);
+                  Navigator.pop(context);
                 },
                 child: Text('Save'),
               ),

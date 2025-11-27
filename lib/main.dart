@@ -1,7 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:savings_app/widgets/bills.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
 
-void main() => runApp(const MyApp());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  runApp(const MyApp());
+}
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
@@ -13,7 +21,7 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         useMaterial3: false,
         brightness: Brightness.dark,
-        colorSchemeSeed: Colors.lightGreen
+        colorSchemeSeed: Colors.lightGreen,
       ),
       title: 'Bills App',
       home: Scaffold(
